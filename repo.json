@@ -1,7 +1,7 @@
 {
   "iconUrl": "https://raw.githubusercontent.com/jurim007/cs-007-extension/main/assets/007-tech.png",
   "name": "007",
-  "description": "Filma dhe seriale me titra shqip nga CineShqip dhe FilmaOn, si dhe anime në anglisht nga AniKage.",
+  "description": "Filma dhe seriale me titra shqip nga CineShqip dhe FilmaOn, si dhe anime në anglisht nga AniKage dhe AnimeKai.",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/plugins.json"
