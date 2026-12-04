@@ -9,6 +9,7 @@ Independent CloudStream plugins for Albanian-language movies and series, and Eng
 - **AnimeNova** - English anime catalog, search, and episodes from animenova.to
 - **AniKage** - English anime from anikage.cc with subbed and dubbed episodes
 - **AnimeKai** - English anime catalog and search with sub and dub player options
+- **FourKHDHub** - English movie and TV provider from Phisher98 with 4K releases where available. The repository lists the verified upstream package pinned in `FourKHDHub/plugins.json`.
 
 ## Changing a provider domain
 
