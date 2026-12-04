@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 val providerDomain = file("domain.txt").readText().trim().trimEnd('/')
 
@@ -9,7 +9,7 @@ cloudstream {
     tvTypes = listOf("Anime")
     requiresResources = true
     language = "en"
-    iconUrl = "https://md4.site/anikage/icon.png"
+    iconUrl = "$providerDomain/favicon-96x96.png"
 }
 
 android {
