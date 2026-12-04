@@ -1,4 +1,6 @@
-version = 3
+version = 4
+
+val providerDomain = file("domain.txt").readText().trim().trimEnd('/')
 
 cloudstream {
     description = "Filma dhe seriale me titra shqip nga FilmaOn"
@@ -7,16 +9,14 @@ cloudstream {
     tvTypes = listOf("Movie", "TvSeries")
     requiresResources = true
     language = "sq"
-    iconUrl = "https://filmaon.live/wp-content/uploads/2026/06/apple-touch-icon.png"
+    iconUrl = "$providerDomain/wp-content/uploads/2026/06/apple-touch-icon.png"
 }
 
 android {
+    defaultConfig.buildConfigField("String", "PROVIDER_DOMAIN", "\"$providerDomain\"")
+
     buildFeatures {
         buildConfig = true
         viewBinding = false
     }
-}
-
-dependencies {
-    compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1")
 }

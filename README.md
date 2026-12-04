@@ -1,4 +1,4 @@
-# 007
+ huh# 007
 
 Independent CloudStream plugins for Albanian-language movie and series sources.
 
@@ -6,6 +6,12 @@ Independent CloudStream plugins for Albanian-language movie and series sources.
 
 - **CineShqip** - movie and series catalog/search, episode playback, and alternate video servers
 - **FilmaOn** - movie and series catalog/search, episode playback, and alternate DooPlayer servers
+
+## Changing a provider domain
+
+Edit `CineShqip/domain.txt` or `FilmaOn/domain.txt`. Put the full HTTPS origin on one line (for example, `https://www.cineshqip.com`) and push the change to `main`. Version 4 and later read that file directly from GitHub when the provider is used. Each running provider checks again after 15 minutes. If the file is unreachable or invalid, it uses its last valid domain for that session, or the domain packaged with the plugin, and retries after one minute.
+
+A domain change assumes the new site uses the same catalog and player structure.
 
 ## Requirements
 

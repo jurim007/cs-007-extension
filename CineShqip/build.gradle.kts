@@ -1,4 +1,6 @@
-version = 3
+version = 4
+
+val providerDomain = file("domain.txt").readText().trim().trimEnd('/')
 
 cloudstream {
     description = "Filma dhe seriale me titra shqip nga CineShqip"
@@ -7,10 +9,12 @@ cloudstream {
     tvTypes = listOf("Movie", "TvSeries")
     requiresResources = true
     language = "sq"
-    iconUrl = "https://www.cineshqip.com/favicon.png"
+    iconUrl = "$providerDomain/favicon.png"
 }
 
 android {
+    defaultConfig.buildConfigField("String", "PROVIDER_DOMAIN", "\"$providerDomain\"")
+
     buildFeatures {
         buildConfig = true
         viewBinding = false

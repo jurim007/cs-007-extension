@@ -44,6 +44,8 @@ subprojects {
     android {
         namespace = "com.albanianproviders"
 
+        sourceSets.getByName("main").java.srcDir(rootProject.file("shared/src/main/kotlin"))
+
         defaultConfig {
             minSdk = 21
             compileSdkVersion(35)
@@ -69,6 +71,8 @@ subprojects {
 
     dependencies {
         val cloudstream by configurations
+        val compileOnly by configurations
+        compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1")
         val implementation by configurations
 
         // Stubs for all cloudstream classes

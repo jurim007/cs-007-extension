@@ -1,5 +1,8 @@
 package com.albanianproviders.filmaon
 
+import com.albanianproviders.BuildConfig
+import com.albanianproviders.ProviderDomain
+import com.albanianproviders.catalogUrl
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
@@ -26,7 +29,8 @@ data class FilmaOnLoadData(
 )
 
 class FilmaOnProvider : MainAPI() {
-    override var mainUrl = "https://filmaon.live"
+    private val domain = ProviderDomain("FilmaOn", BuildConfig.PROVIDER_DOMAIN)
+    override var mainUrl = BuildConfig.PROVIDER_DOMAIN
     override var name = "FilmaOn"
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
     override var lang = "sq"
@@ -57,6 +61,7 @@ class FilmaOnProvider : MainAPI() {
         page: Int,
         request: MainPageRequest
     ): HomePageResponse {
+        mainUrl = domain.current()
         val pageUrl = when (request.data) {
             "latest" ->
                 if (page == 1) "$mainUrl/filma/" else "$mainUrl/filma/page/$page/"
@@ -75,6 +80,7 @@ class FilmaOnProvider : MainAPI() {
 
     override suspend fun search(query: String): List<SearchResponse> {
         if (query.isBlank()) return emptyList()
+        mainUrl = domain.current()
 
         return try {
             val document = app.get(
@@ -88,6 +94,11 @@ class FilmaOnProvider : MainAPI() {
     }
 
     override suspend fun load(url: String): LoadResponse? {
+        mainUrl = domain.current()
+        return loadCatalogPage(catalogUrl(mainUrl, url))
+    }
+
+    private suspend fun loadCatalogPage(url: String): LoadResponse? {
         val document = try {
             app.get(url).document
         } catch (_: Throwable) {
@@ -230,6 +241,7 @@ class FilmaOnProvider : MainAPI() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
+        mainUrl = domain.current()
         val loadData = try {
             jacksonObjectMapper().readValue<FilmaOnLoadData>(data)
         } catch (_: Throwable) {
@@ -238,7 +250,7 @@ class FilmaOnProvider : MainAPI() {
 
         val resolvedData = if (!loadData.episodeUrl.isNullOrBlank()) {
             val episodeDocument = try {
-                app.get(loadData.episodeUrl).document
+                app.get(catalogUrl(mainUrl, loadData.episodeUrl)).document
             } catch (_: Exception) {
                 return false
             }

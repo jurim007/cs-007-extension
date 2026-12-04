@@ -1,5 +1,8 @@
 package com.albanianproviders.cineshqip
 
+import com.albanianproviders.BuildConfig
+import com.albanianproviders.ProviderDomain
+import com.albanianproviders.catalogUrl
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
@@ -102,7 +105,8 @@ data class CineVideoSource(
 )
 
 class CineShqipProvider : MainAPI() {
-    override var mainUrl = "https://www.cineshqip.com"
+    private val domain = ProviderDomain("CineShqip", BuildConfig.PROVIDER_DOMAIN)
+    override var mainUrl = BuildConfig.PROVIDER_DOMAIN
     override var name = "CineShqip"
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
     override var lang = "sq"
@@ -154,6 +158,7 @@ class CineShqipProvider : MainAPI() {
         page: Int,
         request: MainPageRequest
     ): HomePageResponse {
+        mainUrl = domain.current()
         val url = when {
             request.data == "latest" ->
                 "$mainUrl/api/catalog/latest?page=$page&limit=30"
@@ -179,6 +184,7 @@ class CineShqipProvider : MainAPI() {
 
     override suspend fun search(query: String): List<SearchResponse> {
         if (query.isBlank()) return emptyList()
+        mainUrl = domain.current()
 
         return try {
             app.get(
@@ -193,6 +199,11 @@ class CineShqipProvider : MainAPI() {
     }
 
     override suspend fun load(url: String): LoadResponse? {
+        mainUrl = domain.current()
+        return loadCatalogPage(catalogUrl(mainUrl, url))
+    }
+
+    private suspend fun loadCatalogPage(url: String): LoadResponse? {
         val tvId = Regex("""/tv/(\d+)""").find(url)?.groupValues?.get(1)
         if (tvId != null) return loadTvSeries(url, tvId)
 
@@ -316,6 +327,7 @@ class CineShqipProvider : MainAPI() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
+        mainUrl = domain.current()
         val loadData = try {
             jacksonObjectMapper().readValue<CineLoadData>(data)
         } catch (_: Throwable) {
