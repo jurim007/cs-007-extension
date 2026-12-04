@@ -2,22 +2,22 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AniKage.cs3",
         "status": 1,
-        "version": 1,
+        "version": 2,
         "name": "AniKage",
         "internalName": "AniKage",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AniKage",
-        "fileSize": 14968,
+        "fileSize": 20365,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
             "Anime"
         ],
-        "iconUrl": "https://md4.site/anikage/icon.png",
+        "iconUrl": "https://anikage.cc/favicon-96x96.png",
         "apiVersion": 1,
-        "fileHash": "sha256-dbee0ac67f27fc14c4ef166566a587ff2cd76aba12e891cac2692b7746f0adfe"
+        "fileHash": "sha256-1617080f3445927073af2e858971573703cf53c5df907cca15ef56fd5ec2a8a7"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeKai.cs3",
@@ -38,6 +38,26 @@
         "iconUrl": "https://anikai.org/img/favicon_hu_307990343dbe97fa.a6b5e7cccacffafb4eae4c800c0214a8d43382181ee7b524e2cfc32048b43461.png",
         "apiVersion": 1,
         "fileHash": "sha256-a84c8a0e7553c52fa8494db9ecc72fe880ff9cfda249d32a9ad15535e41922f1"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
+        "status": 1,
+        "version": 1,
+        "name": "AnimeNova",
+        "internalName": "AnimeNova",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "English anime from AnimeNova",
+        "fileSize": 14976,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Anime"
+        ],
+        "iconUrl": "https://animenova.to/storage/2026/06/cropped-1000686943-192x192.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-d58548f02a6366fe22fe6c0ead0d821075a0974ada9d5f1b2349370f7775b77e"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/CineShqip.cs3",
