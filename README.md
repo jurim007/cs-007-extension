@@ -10,7 +10,7 @@ Independent CloudStream plugins for Albanian-language movies and series, English
 - **AniKage** - English anime from anikage.cc with subbed and dubbed episodes
 - **AnimeKai** - English anime catalog and search with sub and dub player options
 - **VixSrc** - independent movie and series playback with Cinemeta descriptions, cast, trailers and episode guides. Availability and resolution vary by title. Change the playback origin in `VixSrc/domain.txt`.
-- **FourKHDHub** - English movie and series catalog with anime excluded. Multi-audio tracks are selected in CloudStream's player; the provider does not remove any tracks or titles.
+- **FourKHDHub** - Phisher98's upstream 4KHDHub plugin, included as an independent plugin list.
 
 ## Changing a provider domain
 
@@ -29,7 +29,7 @@ A domain change assumes the new site uses the same catalog and player structure.
 
 ```bash
 ANDROID_HOME="$HOME/Android/Sdk" ANDROID_SDK_ROOT="$HOME/Android/Sdk" \
-  ./gradlew :CineShqip:make :FilmaOn:make :AnimeNova:make :AniKage:make :AnimeKai:make :VixSrc:make :FourKHDHub:make makePluginsJson
+  ./gradlew :CineShqip:make :FilmaOn:make :AnimeNova:make :AniKage:make :AnimeKai:make :VixSrc:make makePluginsJson
 ```
 
 The plugins are generated separately:
@@ -40,7 +40,6 @@ The plugins are generated separately:
 - `AniKage/build/AniKage.cs3`
 - `AnimeKai/build/AnimeKai.cs3`
 - `VixSrc/build/VixSrc.cs3`
-- `FourKHDHub/build/FourKHDHub.cs3`
 
 ## Add the repository to CloudStream
 
