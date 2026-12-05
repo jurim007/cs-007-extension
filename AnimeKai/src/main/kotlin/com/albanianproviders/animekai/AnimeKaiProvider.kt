@@ -16,18 +16,28 @@ class AnimeKaiProvider : MainAPI() {
     override var lang = "en"
     override val supportedTypes = setOf(TvType.Anime)
     override val hasMainPage = true
-    override val mainPage = listOf(MainPageData("Latest Updates", "home"))
+    override val mainPage = listOf(MainPageData("AnimeKai", "home"))
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         mainUrl = domain.current()
         val doc = app.get("$mainUrl/home/").document
-        val cards = doc.select("article.anime-card").mapNotNull { card ->
-            val link = card.selectFirst(".card-title a") ?: return@mapNotNull null
-            newAnimeSearchResponse(link.text(), link.absUrl("href"), TvType.Anime) {
-                posterUrl = card.selectFirst("img")?.absUrl("src")
+        val rows = doc.select("section.hero, section.latest-section, section.mini-section, section.trending")
+            .mapNotNull { section ->
+                val heading = if (section.hasClass("hero")) "Featured" else section.selectFirst("h2")?.text()
+                val cards = section.select(".hero-slide, article.anime-card, a.mini-item, .trending a[href^=/watch/]")
+                    .mapNotNull { card ->
+                        val link = if (card.tagName() == "a") card else card.selectFirst("a[href^=/watch/]")
+                        val path = link?.attr("href") ?: return@mapNotNull null
+                        val title = card.selectFirst("[data-title-en]")?.attr("data-title-en")
+                        if (!path.startsWith("/watch/") || title.isNullOrBlank()) return@mapNotNull null
+                        newAnimeSearchResponse(title, "$mainUrl$path", TvType.Anime) {
+                            val image = card.selectFirst("img")
+                            posterUrl = image?.attr("src")?.ifBlank { image.attr("data-src") }
+                        }
+                    }
+                if (heading.isNullOrBlank() || cards.isEmpty()) null else HomePageList(heading, cards)
             }
-        }
-        return newHomePageResponse(request.name, cards, hasNext = false)
+        return newHomePageResponse(rows, hasNext = false)
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
