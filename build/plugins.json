@@ -1,0 +1,125 @@
+[
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AniKage.cs3",
+        "status": 1,
+        "version": 3,
+        "name": "AniKage",
+        "internalName": "AniKage",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "English anime from AniKage",
+        "fileSize": 26562,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Anime"
+        ],
+        "iconUrl": "https://anikage.cc/favicon-96x96.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-3c0f8557b5d7ac2e277e995c1ba4376669d59adf01293b2624f9e6a25d127d2d"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeKai.cs3",
+        "status": 1,
+        "version": 3,
+        "name": "AnimeKai",
+        "internalName": "AnimeKai",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "English anime from AnimeKai",
+        "fileSize": 19650,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Anime"
+        ],
+        "iconUrl": "https://anikai.org/img/favicon_hu_307990343dbe97fa.a6b5e7cccacffafb4eae4c800c0214a8d43382181ee7b524e2cfc32048b43461.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-13a5e3250d2c2067673ad88f689a8ee00f63b55f348853e825bf8a5fe7776a83"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
+        "status": 1,
+        "version": 3,
+        "name": "AnimeNova",
+        "internalName": "AnimeNova",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "English anime from AnimeNova",
+        "fileSize": 17612,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Anime"
+        ],
+        "iconUrl": "https://animenova.to/storage/2026/06/cropped-1000686943-192x192.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-465ced589e6877dc4ddf1ded3ad048666d20bb084865f9da4237da55de25af55"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/CineShqip.cs3",
+        "status": 1,
+        "version": 4,
+        "name": "CineShqip",
+        "internalName": "CineShqip",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "Filma dhe seriale me titra shqip nga CineShqip",
+        "fileSize": 37699,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "sq",
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "iconUrl": "https://www.cineshqip.com/favicon.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-0f56c678d33336600d52d68d39b8b2517432b453d8fcd2a0d356e4bed73d3ee0"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FilmaOn.cs3",
+        "status": 1,
+        "version": 4,
+        "name": "FilmaOn",
+        "internalName": "FilmaOn",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "Filma dhe seriale me titra shqip nga FilmaOn",
+        "fileSize": 29391,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "sq",
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "iconUrl": "https://filmaon.live/wp-content/uploads/2026/06/apple-touch-icon.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-538e2367e65690909db2ddd9b41a66ec591a7e55c1be44f85abbb24e3511d14f"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/VixSrc.cs3",
+        "status": 1,
+        "version": 1,
+        "name": "VixSrc",
+        "internalName": "VixSrc",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "Movies and series with cast, trailers and episode guides",
+        "fileSize": 17547,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "iconUrl": "https://vixsrc.to/favicon.ico",
+        "apiVersion": 1,
+        "fileHash": "sha256-38bfdbe525cc185a68224d2f8edfa7725261df13cb66cc87f4fa94f91797a8b9"
+    }
+]

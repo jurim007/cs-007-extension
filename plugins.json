@@ -42,14 +42,14 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
         "status": 1,
-        "version": 2,
+        "version": 3,
         "name": "AnimeNova",
         "internalName": "AnimeNova",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AnimeNova",
-        "fileSize": 14713,
+        "fileSize": 17612,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -57,7 +57,7 @@
         ],
         "iconUrl": "https://animenova.to/storage/2026/06/cropped-1000686943-192x192.png",
         "apiVersion": 1,
-        "fileHash": "sha256-1445f425c5e22c7a74be1670e80a4a82c252a0af1aee2fa496e85e1dfabd7e2d"
+        "fileHash": "sha256-465ced589e6877dc4ddf1ded3ad048666d20bb084865f9da4237da55de25af55"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/CineShqip.cs3",
