@@ -4,6 +4,7 @@
   "description": "Movies and Series with Albanian subtitiles from CineShqip and FilmaOn, movies and series from FourKHDHub and VixSrc, and anime sub/dub from AnimeNova, AniKage and AnimeKai.",
   "manifestVersion": 2,
   "pluginLists": [
-    "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/plugins.json"
+    "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/plugins.json",
+    "https://raw.githubusercontent.com/jurim007/cs-007-extension/main/FourKHDHub/plugins.json"
   ]
 }
