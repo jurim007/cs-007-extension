@@ -100,5 +100,26 @@
         "iconUrl": "https://filmaon.live/wp-content/uploads/2026/06/apple-touch-icon.png",
         "apiVersion": 1,
         "fileHash": "sha256-538e2367e65690909db2ddd9b41a66ec591a7e55c1be44f85abbb24e3511d14f"
+    },
+    {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/VixSrc.cs3",
+        "status": 1,
+        "version": 1,
+        "name": "VixSrc",
+        "internalName": "VixSrc",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "Movies and series with cast, trailers and episode guides",
+        "fileSize": 17547,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "iconUrl": "https://vixsrc.to/favicon.ico",
+        "apiVersion": 1,
+        "fileHash": "sha256-38bfdbe525cc185a68224d2f8edfa7725261df13cb66cc87f4fa94f91797a8b9"
     }
 ]
