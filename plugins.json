@@ -9,7 +9,7 @@
             "jurim007"
         ],
         "description": "English anime from AniKage",
-        "fileSize": 26562,
+        "fileSize": 26630,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -17,7 +17,7 @@
         ],
         "iconUrl": "https://anikage.cc/favicon-96x96.png",
         "apiVersion": 1,
-        "fileHash": "sha256-3c0f8557b5d7ac2e277e995c1ba4376669d59adf01293b2624f9e6a25d127d2d"
+        "fileHash": "sha256-f7be542db1bad77fdb5de27fb1bfc044e9dbc4af25643e1ad4d03fdfdcabfc1d"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeKai.cs3",
