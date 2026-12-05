@@ -25,6 +25,11 @@ private data class FourKLoadData(val sources: List<FourKSource>)
 
 class FourKHDHubProvider : MainAPI() {
     private val mapper = jacksonObjectMapper()
+    private val requestHeaders = mapOf(
+        "User-Agent" to
+            "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    )
 
     override var name = "FourKHDHub"
     override var mainUrl = "https://4khdhub.one"
@@ -60,6 +65,7 @@ class FourKHDHubProvider : MainAPI() {
         }
         val document = app.get(
             pageUrl,
+            headers = requestHeaders,
             params = buildMap {
                 if (!query.isNullOrBlank()) put("s", query)
             },
@@ -69,7 +75,7 @@ class FourKHDHubProvider : MainAPI() {
 
     override suspend fun load(url: String): LoadResponse? {
         val pageUrl = canonicalPageUrl(url) ?: return null
-        val document = app.get(pageUrl).document
+        val document = app.get(pageUrl, headers = requestHeaders).document
         val title = document.selectFirst("h1")?.text()?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: document.selectFirst("meta[property=og:title]")?.attr("content")
