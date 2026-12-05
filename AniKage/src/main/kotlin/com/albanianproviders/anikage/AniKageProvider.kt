@@ -20,7 +20,9 @@ class AniKageProvider : MainAPI() {
     override val hasMainPage = true
     override val mainPage = listOf(
         MainPageData("Popular anime", "popularity"),
+        MainPageData("Trending anime", "trending"),
         MainPageData("Top rated anime", "score"),
+        MainPageData("Recently updated anime", "updated"),
     )
 
     private suspend fun browse(params: Map<String, String>): Pair<List<SearchResponse>, Boolean> {
