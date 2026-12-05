@@ -104,14 +104,14 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FourKHDHub.cs3",
         "status": 1,
-        "version": 44,
+        "version": 45,
         "name": "FourKHDHub",
         "internalName": "FourKHDHub",
         "authors": [
             "jurim007"
         ],
         "description": "English movies and series; anime excluded. Select audio tracks in the player.",
-        "fileSize": 23910,
+        "fileSize": 24239,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -120,7 +120,7 @@
         ],
         "iconUrl": "https://4khdhub.one/images/4KHDHUB-Bright-Logo.png",
         "apiVersion": 1,
-        "fileHash": "sha256-59cf6350636f103e41aa1a95d3fd7ae4764daed20c11137d13991fd56f18b830"
+        "fileHash": "sha256-09ebbff82d3e9a9038b316b266c7579308e606159b5a42effd154d1379deb4f6"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/VixSrc.cs3",
