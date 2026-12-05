@@ -78,21 +78,35 @@ class AnimeKaiProvider : MainAPI() {
         mainUrl = domain.current()
         val url = catalogUrl(mainUrl, data)
         val audio = if (data.substringAfterLast('#') == "dub") "dub" else "sub"
-        // The watch page enables Start after its asynchronous episode list has selected ?ep.
-        val script = """
-            (function start() {
-                const button = document.querySelector('#start-player');
-                if (!button || button.disabled) { setTimeout(start, 250); return; }
-                document.querySelector('[data-audio=$audio]').click();
-                button.click();
-            })()
-        """.trimIndent()
-        val media = Regex("""(?i)https?://.*\.(m3u8|mp4)(?:[?#].*)?$""")
-        val request = WebViewResolver(media, script = script).resolveUsingWebView(url, referer = mainUrl).first ?: return false
-        callback(newExtractorLink(name, "$name ($audio)", request.url.toString(), INFER_TYPE) {
-            referer = request.header("Referer") ?: url
-            headers = request.headers.toMap()
-        })
-        return true
+        val servers = app.get(url).document.select("button[data-server]:not([disabled])")
+            .map { it.attr("data-server") }.filter { it.toIntOrNull() != null }.distinct()
+        val captions = Regex("""(?i).*\.(vtt|srt)(?:[?#].*)?$""")
+        val emittedTracks = mutableSetOf<String>()
+        var found = false
+        for (server in servers) {
+            // The watch page enables Start after its asynchronous episode list has selected ?ep.
+            val script = """
+                (function start() {
+                    const button = document.querySelector('#start-player');
+                    if (!button || button.disabled) { setTimeout(start, 250); return; }
+                    document.querySelector('[data-server="$server"]').click();
+                    document.querySelector('[data-audio=$audio]').click();
+                    button.click();
+                })()
+            """.trimIndent()
+            val media = Regex("""(?i)https?://.*\.(m3u8|mp4)(?:[?#].*)?$""")
+            val request = WebViewResolver(media, additionalUrls = listOf(captions), script = script).resolveUsingWebView(url, referer = mainUrl)
+            for (track in request.second) {
+                val file = track.url.toString()
+                if (emittedTracks.add(file)) subtitleCallback(newSubtitleFile("Subtitles", file))
+            }
+            val video = request.first ?: continue
+            callback(newExtractorLink(name, "$name ($audio, server $server)", video.url.toString(), INFER_TYPE) {
+                referer = video.header("Referer") ?: url
+                headers = video.headers.toMap()
+            })
+            found = true
+        }
+        return found
     }
 }

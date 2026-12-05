@@ -18,7 +18,10 @@ class AniKageProvider : MainAPI() {
     override var lang = "en"
     override val supportedTypes = setOf(TvType.Anime)
     override val hasMainPage = true
-    override val mainPage = listOf(MainPageData("Popular anime", "popularity"))
+    override val mainPage = listOf(
+        MainPageData("Popular anime", "popularity"),
+        MainPageData("Top rated anime", "score"),
+    )
 
     private suspend fun browse(params: Map<String, String>): Pair<List<SearchResponse>, Boolean> {
         mainUrl = domain.current()
@@ -62,8 +65,7 @@ class AniKageProvider : MainAPI() {
                 addEpisodes(status, rows.filter { it.path("number").asDouble() in 1.0..count.toDouble() }.map { row ->
                     val number = row.path("number")
                     newEpisode("$mainUrl/anime/watch/$slug?ep=$number&audio=$audio") {
-                        episode = row.path("episodeInSeason").asInt(number.asInt())
-                        season = row.path("seasonNumber").takeIf { it.isInt }?.asInt()
+                        episode = number.asInt()
                         name = row.path("title").asText(null)
                         posterUrl = row.path("image").asText(null)
                     }
@@ -84,17 +86,50 @@ class AniKageProvider : MainAPI() {
         val number = watch.getQueryParameter("ep") ?: return false
         val audio = watch.getQueryParameter("audio") ?: return false
         val endpoint = "$mainUrl/api/media/anime/$slug/episodes/$number"
+        val playerPages = linkedSetOf<String>()
         try {
             val servers = mapper.readTree(app.get("$endpoint/servers").text).path("servers")
             val available = servers.filter { server -> server.path("subTypes").any { it.asText() == audio } }
             val embeds = available.mapNotNull { it.path("urls").path(audio).asText(null) }.toMutableSet()
-            available.firstOrNull()?.let { server ->
-                val params = mapOf("provider" to server.path("id").asText(), "lang" to audio)
-                val sources = mapper.readTree(app.get("$endpoint/sources", params = params).text)
-                sources.path("embedOptions").mapNotNullTo(embeds) { it.path("url").asText(null) }
+            playerPages.addAll(embeds.filter { it.startsWith("https://") })
+            var found = false
+            val tried = mutableSetOf<String>()
+            suspend fun extract(embed: String) {
+                if (!embed.startsWith("https://") || !tried.add(embed)) return
+                loadExtractor(embed, url, subtitleCallback) { link ->
+                    found = true
+                    callback(link)
+                }
             }
-            for (embed in embeds) {
-                if (embed.startsWith("https://") && loadExtractor(embed, url, subtitleCallback, callback)) return true
+            for (embed in embeds) extract(embed)
+            if (found) return true
+            for (server in available) {
+                val params = mapOf("provider" to server.path("id").asText(), "lang" to audio)
+                val response = try {
+                    app.get("$endpoint/sources", params = params, timeout = 5)
+                } catch (_: java.io.IOException) {
+                    continue
+                }
+                if (response.code != 200) continue
+                val sources = try {
+                    mapper.readTree(response.text)
+                } catch (_: com.fasterxml.jackson.core.JsonProcessingException) {
+                    continue
+                } ?: continue
+                for (option in sources.path("embedOptions")) extract(option.path("url").asText())
+                for (track in sources.path("subtitles")) {
+                    val file = track.path("file").asText()
+                    if (file.startsWith("https://")) subtitleCallback(newSubtitleFile(track.path("label").asText("English"), file))
+                }
+                for (source in sources.path("sources")) {
+                    val file = source.path("url").asText()
+                    if (!file.startsWith("https://") || !tried.add(file)) continue
+                    callback(newExtractorLink(name, "$name ${server.path("id").asText()}", file, INFER_TYPE) {
+                        referer = url
+                    })
+                    found = true
+                }
+                if (found) return true
             }
         } catch (e: CancellationException) {
             throw e
@@ -102,11 +137,21 @@ class AniKageProvider : MainAPI() {
             // The watch page can still select a working server itself.
         }
         val media = Regex("""(?i)https?://.*\.(m3u8|mp4)(?:[?#].*)?$""")
-        val request = WebViewResolver(media).resolveUsingWebView(url, referer = mainUrl).first ?: return false
-        callback(newExtractorLink(name, name, request.url.toString(), INFER_TYPE) {
-            headers = request.headers.toMap()
-            referer = request.header("Referer") ?: url
-        })
-        return true
+        val captions = Regex("""(?i).*\.(vtt|srt)(?:[?#].*)?$""")
+        playerPages.add(url)
+        for (page in playerPages) {
+            val request = WebViewResolver(media, additionalUrls = listOf(captions), timeout = 12_000L)
+                .resolveUsingWebView(page, referer = url)
+            val video = request.first ?: continue
+            for (track in request.second.distinctBy { it.url }) {
+                subtitleCallback(newSubtitleFile("Subtitles", track.url.toString()))
+            }
+            callback(newExtractorLink(name, name, video.url.toString(), INFER_TYPE) {
+                headers = video.headers.toMap()
+                referer = video.header("Referer") ?: page
+            })
+            return true
+        }
+        return false
     }
 }

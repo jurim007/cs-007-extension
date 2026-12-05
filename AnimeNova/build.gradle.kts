@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 val providerDomain = file("domain.txt").readText().trim().trimEnd('/')
 
@@ -7,7 +7,7 @@ cloudstream {
     authors = listOf("jurim007")
     status = 1
     tvTypes = listOf("Anime")
-    requiresResources = true
+    requiresResources = false
     language = "en"
     iconUrl = "$providerDomain/storage/2026/06/cropped-1000686943-192x192.png"
 }
