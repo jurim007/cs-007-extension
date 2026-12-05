@@ -22,14 +22,14 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeKai.cs3",
         "status": 1,
-        "version": 2,
+        "version": 3,
         "name": "AnimeKai",
         "internalName": "AnimeKai",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AnimeKai",
-        "fileSize": 18718,
+        "fileSize": 19650,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -37,7 +37,7 @@
         ],
         "iconUrl": "https://anikai.org/img/favicon_hu_307990343dbe97fa.a6b5e7cccacffafb4eae4c800c0214a8d43382181ee7b524e2cfc32048b43461.png",
         "apiVersion": 1,
-        "fileHash": "sha256-a16a9da6a6bd0b72fc1d061d1a2a8dbf5bd044a37fcf1b2d66c04d346fc21efe"
+        "fileHash": "sha256-13a5e3250d2c2067673ad88f689a8ee00f63b55f348853e825bf8a5fe7776a83"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
