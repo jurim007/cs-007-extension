@@ -11,7 +11,9 @@ import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.loadExtractor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
-import org.jsoup.Jsoup
+import com.lagradost.cloudstream3.network.WebViewResolver
+import com.lagradost.cloudstream3.utils.INFER_TYPE
+import com.lagradost.cloudstream3.utils.newExtractorLink
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class FilmaOnPlayerResponse(
@@ -26,6 +28,8 @@ data class FilmaOnLoadData(
     val subtitles: List<String> = emptyList(),
     val type: String = "movie",
     val episodeUrl: String? = null,
+    val serverUrls: Map<String, String> = emptyMap(),
+    val pageUrl: String? = null,
 )
 
 class FilmaOnProvider : MainAPI() {
@@ -269,31 +273,52 @@ class FilmaOnProvider : MainAPI() {
             subtitleCallback(newSubtitleFile(lang, subtitle))
         }
 
+        val referer = resolvedData.pageUrl?.let { catalogUrl(mainUrl, it) } ?: "$mainUrl/"
+        val mirrors = linkedSetOf<String>()
         var found = false
-        for (serverNumber in resolvedData.serverNumbers) {
+        for (number in resolvedData.serverNumbers) {
             try {
-                val response = app.post(
+                val source = resolvedData.serverUrls[number] ?: app.post(
                     "$mainUrl/wp-admin/admin-ajax.php",
+                    referer = referer,
+                    headers = mapOf("X-Requested-With" to "XMLHttpRequest"),
                     data = mapOf(
-                        "action" to "doo_player_ajax",
-                        "post" to resolvedData.postId,
-                        "nume" to serverNumber,
-                        "type" to resolvedData.type,
+                        "action" to "doo_player_ajax", "post" to resolvedData.postId,
+                        "nume" to number, "type" to resolvedData.type,
                     ),
-                ).parsed<FilmaOnPlayerResponse>()
-                val source = response.embed_url?.trim()?.takeIf { it.isNotBlank() }
-                    ?: continue
-                val extracted = withTimeoutOrNull(6_000L) {
-                    loadExtractor(source, mainUrl, subtitleCallback, callback)
-                } ?: false
-                found = extracted || found
+                ).parsed<FilmaOnPlayerResponse>().embed_url
+                if (source.isNullOrBlank() || !source.startsWith("https://") || !mirrors.add(source)) continue
+                withTimeoutOrNull(8_000L) {
+                    loadExtractor(source, referer, subtitleCallback) {
+                        callback(it)
+                        found = true
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // A failed server should not prevent the remaining servers from loading.
+                // Another advertised mirror can still provide the video.
             }
         }
-        return found
+        if (found) return true
+
+        val media = Regex("""(?i)https?://.*\.(?:mp4|m3u8|mpd)(?:[?#].*)?$""")
+        for (mirror in mirrors) {
+            try {
+                val video = WebViewResolver(media, useOkhttp = false, timeout = 12_000L)
+                    .resolveUsingWebView(mirror, referer = referer).first ?: continue
+                callback(newExtractorLink(name, video.url.host, video.url.toString(), INFER_TYPE) {
+                    this.referer = video.header("Referer") ?: mirror
+                    headers = video.headers.toMap()
+                })
+                return true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                continue
+            }
+        }
+        return false
     }
 
     private fun parseCards(document: org.jsoup.nodes.Document): List<FilmaOnCard> {
@@ -341,7 +366,7 @@ class FilmaOnProvider : MainAPI() {
         document: org.jsoup.nodes.Document,
         defaultType: String,
     ): FilmaOnLoadData? {
-        val options = document.select("li.dooplay_player_option[data-post][data-nume]")
+        val options = document.select("li.dooplay_player_option[data-post][data-nume]").filter { it.attr("data-nume") != "trailer" }
         val firstOption = options.firstOrNull() ?: return null
         val postId = firstOption.attr("data-post").takeIf { it.isNotBlank() } ?: return null
         val serverNumbers = options.map { it.attr("data-nume") }
@@ -352,6 +377,11 @@ class FilmaOnProvider : MainAPI() {
         val type = firstOption.attr("data-type").ifBlank { defaultType }
         return FilmaOnLoadData(
             postId = postId,
+            pageUrl = document.location().takeIf { it.startsWith("https://") },
+            serverUrls = options.mapNotNull { option ->
+                val source = option.absUrl("data-source")
+                if (source.startsWith("https://")) option.attr("data-nume") to source else null
+            }.toMap(),
             serverNumbers = serverNumbers,
             subtitles = extractSubtitles(document),
             type = type,
