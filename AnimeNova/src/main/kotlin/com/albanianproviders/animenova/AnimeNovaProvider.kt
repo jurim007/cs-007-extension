@@ -1,6 +1,14 @@
 package com.albanianproviders.animenova
 
 import android.util.Base64
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.lagradost.cloudstream3.network.WebViewResolver
+import com.lagradost.cloudstream3.utils.ExtractorLinkType
+import com.lagradost.cloudstream3.utils.INFER_TYPE
+import com.lagradost.cloudstream3.utils.Qualities
+import com.lagradost.cloudstream3.utils.newExtractorLink
+import kotlinx.coroutines.CancellationException
+import java.net.URI
 import com.albanianproviders.BuildConfig
 import com.albanianproviders.ProviderDomain
 import com.albanianproviders.catalogUrl
@@ -112,9 +120,63 @@ class AnimeNovaProvider : MainAPI() {
                 null
             }
         } + doc.select("iframe[allowfullscreen][src]").map { it.absUrl("src") }
+        val players = sources.distinct().filter { it.startsWith("https://") }
+        for (player in players) {
+            try {
+                val host = URI(player).host.orEmpty()
+                if (host.endsWith(".zpnshare.org") && loadConfiguredPlayer(player, episodeUrl, callback)) return true
+                var emitted = false
+                loadExtractor(player, episodeUrl, subtitleCallback) { link ->
+                    callback(link)
+                    emitted = true
+                }
+                if (emitted) return true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Try the next advertised server if this one is unavailable.
+            }
+        }
+        for (player in players) {
+            val media = Regex("""(?i)https?://.*\.(?:m3u8|mp4|mkv)(?:[?#].*)?$""")
+            val (video, subtitles) = WebViewResolver(media, additionalUrls = listOf(
+                Regex("""(?i)https?://.*\.(?:vtt|srt)(?:[?#].*)?$""")
+            ), useOkhttp = false, timeout = 15_000L).resolveUsingWebView(player, referer = episodeUrl)
+            if (video == null) continue
+            for (track in subtitles.distinctBy { it.url }) {
+                if (track.url.encodedPath.contains("thumbnail", true)) continue
+                subtitleCallback(newSubtitleFile(track.url.pathSegments.last(), track.url.toString()) {
+                    headers = track.headers.toMap()
+                })
+            }
+            callback(newExtractorLink(name, URI(player).host, video.url.toString(), INFER_TYPE) {
+                headers = video.headers.toMap()
+                referer = video.header("Referer") ?: player
+            })
+            return true
+        }
+        return false
+    }
+
+    private suspend fun loadConfiguredPlayer(player: String, episodeUrl: String, callback: (ExtractorLink) -> Unit): Boolean {
+        val script = app.get(player, referer = episodeUrl).document.select("script")
+            .firstOrNull { it.data().contains("var cfg =") } ?: return false
+        val json = script.data().substringAfter("var cfg =").trimStart()
+        val config = jacksonObjectMapper().readTree(json)
+        val hls = config.path("hls").asText()
         var found = false
-        for (source in sources.distinct().filter { it.startsWith("https://") }) {
-            found = loadExtractor(source, episodeUrl, subtitleCallback, callback) || found
+        if (hls.startsWith("https://")) {
+            callback(newExtractorLink(name, "DCloud HLS", hls, ExtractorLinkType.M3U8) { referer = player })
+            found = true
+        }
+        for (source in config.path("sources")) {
+            val url = source.path("src").asText()
+            if (!url.startsWith("https://")) continue
+            callback(newExtractorLink(name, "DCloud " + source.path("label").asText(), url, ExtractorLinkType.VIDEO) {
+                referer = player
+                quality = source.path("q").asInt().takeIf { it > 0 } ?: Qualities.Unknown.value
+            })
+            found = true
         }
         return found
     }
