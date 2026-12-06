@@ -102,6 +102,27 @@
         "fileHash": "sha256-4c7cad4f965d3a096017afca59c77a62954de9bc95cfa0f3ad388296c5ba0b73"
     },
     {
+        "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FourKHDHub.cs3",
+        "status": 1,
+        "version": 46,
+        "name": "FourKHDHub",
+        "internalName": "FourKHDHub",
+        "authors": [
+            "jurim007"
+        ],
+        "description": "4K movies and series",
+        "fileSize": 48229,
+        "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+        "language": "en",
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "iconUrl": "https://4khdhub.one/images/4KHDHUB-Bright-Logo.png",
+        "apiVersion": 1,
+        "fileHash": "sha256-8f29f11ec1fabb2dc3856d27c0b08801d26f557ac51e2fc032bbc196dea521b3"
+    },
+    {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/VixSrc.cs3",
         "status": 1,
         "version": 1,
