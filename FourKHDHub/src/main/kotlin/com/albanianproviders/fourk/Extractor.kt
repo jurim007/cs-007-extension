@@ -188,7 +188,8 @@ class HubCloud : ExtractorApi() {
 
         if (href.isBlank()) return
 
-        val document = app.get(href).document
+        val response = app.get(href)
+        val document = org.jsoup.Jsoup.parse(response.text, response.url)
         val size = document.selectFirst("i#size")?.text().orEmpty()
         val header = document.selectFirst("div.card-header")?.text().orEmpty()
 
@@ -201,7 +202,8 @@ class HubCloud : ExtractorApi() {
         }
 
         document.select("a.btn").amap { element ->
-            val link = element.attr("href")
+            val link = element.absUrl("href")
+            if (!link.startsWith("https://")) return@amap
             val text = element.text()
             val label = text.lowercase()
 
@@ -226,7 +228,7 @@ class HubCloud : ExtractorApi() {
                     )
                 }
 
-                "buzzserver" in label -> {
+                "buzzserver" in label || "buzz server" in label -> {
                     val resp = app.get("$link/download", referer = link, allowRedirects = false)
                     val dlink = resp.headers["hx-redirect"]
                         ?: resp.headers["HX-Redirect"].orEmpty()
@@ -249,6 +251,17 @@ class HubCloud : ExtractorApi() {
                     val finalUrl =
                         if ("download" in link) link
                         else "$base/api/file/${link.substringAfterLast("/")}?download"
+
+                    // HubCloud can keep advertising a Pixel file after the host removes it.
+                    val probe = try {
+                        app.head(finalUrl, timeout = 4)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        return@amap
+                    }
+                    val mime = probe.headers["Content-Type"].orEmpty().lowercase()
+                    if (probe.code !in 200..299 || "json" in mime || "text/html" in mime) return@amap
 
                     callback(
                         newExtractorLink(
