@@ -87,20 +87,22 @@ class FourKHDHubProvider : MainAPI() {
             path.isBlank() -> "$mainUrl/page/$page/"
             else -> "${base.trimEnd('/')}/page/$page/"
         }
-        val document = app.get(
+        val response = app.get(
             pageUrl,
             headers = requestHeaders,
             params = buildMap {
                 if (!query.isNullOrBlank()) put("s", query)
             },
-        ).document
+        )
+        val document = org.jsoup.Jsoup.parse(response.text, response.url)
         return Listing(parseCards(document), document.selectFirst("a.pagination-next") != null)
     }
 
     override suspend fun load(url: String): LoadResponse? {
         mainUrl = domain.current()
         val pageUrl = catalogUrl(mainUrl, url)
-        val document = app.get(pageUrl, headers = requestHeaders).document
+        val response = app.get(pageUrl, headers = requestHeaders)
+        val document = org.jsoup.Jsoup.parse(response.text, response.url)
         val title = document.selectFirst("h1")?.text()?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: document.selectFirst("meta[property=og:title]")?.attr("content")
