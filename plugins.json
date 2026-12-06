@@ -2,14 +2,14 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AniKage.cs3",
         "status": 1,
-        "version": 3,
+        "version": 4,
         "name": "AniKage",
         "internalName": "AniKage",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AniKage",
-        "fileSize": 26630,
+        "fileSize": 30055,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -17,19 +17,19 @@
         ],
         "iconUrl": "https://anikage.cc/favicon-96x96.png",
         "apiVersion": 1,
-        "fileHash": "sha256-f7be542db1bad77fdb5de27fb1bfc044e9dbc4af25643e1ad4d03fdfdcabfc1d"
+        "fileHash": "sha256-64ddddedcff8a5888f6657c649acedb3e6b0d65148a706ebe01add4b82e28f67"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeKai.cs3",
         "status": 1,
-        "version": 3,
+        "version": 4,
         "name": "AnimeKai",
         "internalName": "AnimeKai",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AnimeKai",
-        "fileSize": 19650,
+        "fileSize": 20939,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -37,7 +37,7 @@
         ],
         "iconUrl": "https://anikai.org/img/favicon_hu_307990343dbe97fa.a6b5e7cccacffafb4eae4c800c0214a8d43382181ee7b524e2cfc32048b43461.png",
         "apiVersion": 1,
-        "fileHash": "sha256-13a5e3250d2c2067673ad88f689a8ee00f63b55f348853e825bf8a5fe7776a83"
+        "fileHash": "sha256-ce67bb503f24eeba443577abced90109ac96fe3fa1c09cc5710f87d6c9292308"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
