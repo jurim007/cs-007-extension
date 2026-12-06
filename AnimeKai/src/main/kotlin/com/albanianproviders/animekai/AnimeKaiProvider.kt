@@ -96,21 +96,32 @@ class AnimeKaiProvider : MainAPI() {
         for (server in servers) {
             // The watch page enables Start after its asynchronous episode list has selected ?ep.
             val script = """
+                if (!window.__cloudstreamStarting) {
+                window.__cloudstreamStarting = true;
                 (function start() {
                     const button = document.querySelector('#start-player');
                     if (!button || button.disabled) { setTimeout(start, 250); return; }
                     document.querySelector('[data-server="$server"]').click();
                     document.querySelector('[data-audio=$audio]').click();
                     button.click();
-                })()
+                })();
+                }
             """.trimIndent()
             val media = Regex("""(?i)https?://.*\.(m3u8|mp4)(?:[?#].*)?$""")
-            val request = WebViewResolver(media, additionalUrls = listOf(captions), script = script).resolveUsingWebView(url, referer = mainUrl)
-            for (track in request.second) {
+            // A caption request can follow the HLS master. Keep the WebView alive for both.
+            val (_, requests) = WebViewResolver(
+                Regex("(?!)"), additionalUrls = listOf(media, captions),
+                useOkhttp = false, script = script, timeout = 16_000L
+            ).resolveUsingWebView(url, referer = mainUrl)
+            for (track in requests.filter { captions.matches(it.url.toString()) }) {
                 val file = track.url.toString()
-                if (emittedTracks.add(file)) subtitleCallback(newSubtitleFile("Subtitles", file))
+                val filename = track.url.pathSegments.lastOrNull().orEmpty()
+                if (filename.contains("thumbnail", true) || !emittedTracks.add(file)) continue
+                val label = filename.substringBeforeLast('.').replace(Regex("^track_\\d+_"), "")
+                    .replace(Regex("_+"), " ").trim().ifBlank { "Subtitles" }
+                subtitleCallback(newSubtitleFile(label, file) { headers = track.headers.toMap() })
             }
-            val video = request.first ?: continue
+            val video = requests.firstOrNull { media.matches(it.url.toString()) } ?: continue
             callback(newExtractorLink(name, "$name ($audio, server $server)", video.url.toString(), INFER_TYPE) {
                 referer = video.header("Referer") ?: url
                 headers = video.headers.toMap()

@@ -90,6 +90,14 @@ class AniKageProvider : MainAPI() {
         val endpoint = "$mainUrl/api/media/anime/$slug/episodes/$number"
         val playerPages = linkedSetOf<String>()
         try {
+            val watchHtml = app.get(url).text
+            val proxy = Regex("""PUBLIC_PROXY_URL:\s*"([^"]+)"""").find(watchHtml)
+                ?.groupValues?.get(1)?.trimEnd('/')?.takeIf { it.startsWith("https://") }
+            fun asset(value: String, route: String): String? = when {
+                value.startsWith("https://") -> value
+                proxy != null && value.matches(Regex("[A-Za-z0-9_-]+")) -> "$proxy/$route/$value"
+                else -> null
+            }
             val servers = mapper.readTree(app.get("$endpoint/servers").text).path("servers")
             val available = servers.filter { server -> server.path("subTypes").any { it.asText() == audio } }
             val embeds = available.mapNotNull { it.path("urls").path(audio).asText(null) }.toMutableSet()
@@ -103,8 +111,6 @@ class AniKageProvider : MainAPI() {
                     callback(link)
                 }
             }
-            for (embed in embeds) extract(embed)
-            if (found) return true
             for (server in available) {
                 val params = mapOf("provider" to server.path("id").asText(), "lang" to audio)
                 val response = try {
@@ -118,21 +124,37 @@ class AniKageProvider : MainAPI() {
                 } catch (_: com.fasterxml.jackson.core.JsonProcessingException) {
                     continue
                 } ?: continue
-                for (option in sources.path("embedOptions")) extract(option.path("url").asText())
-                for (track in sources.path("subtitles")) {
-                    val file = track.path("file").asText()
-                    if (file.startsWith("https://")) subtitleCallback(newSubtitleFile(track.path("label").asText("English"), file))
-                }
+                for (option in sources.path("embedOptions")) embeds.add(option.path("url").asText())
                 for (source in sources.path("sources")) {
-                    val file = source.path("url").asText()
-                    if (!file.startsWith("https://") || !tried.add(file)) continue
-                    callback(newExtractorLink(name, "$name ${server.path("id").asText()}", file, INFER_TYPE) {
+                    val hls = source.path("isM3U8").asBoolean()
+                    val file = asset(source.path("url").asText(), if (hls) "m3u8" else "stream") ?: continue
+                    if (!tried.add(file)) continue
+                    if (hls) {
+                        val playlist = try {
+                            app.get(file, referer = url, timeout = 8).text
+                        } catch (_: java.io.IOException) {
+                            continue
+                        }
+                        if (!playlist.trimStart().startsWith("#EXTM3U")) continue
+                    }
+                    val type = if (hls) ExtractorLinkType.M3U8 else INFER_TYPE
+                    callback(newExtractorLink(name, "$name ${server.path("id").asText()}", file, type) {
                         referer = url
                     })
                     found = true
                 }
-                if (found) return true
+                if (!found) continue
+                for (track in sources.path("subtitles")) {
+                    if (track.path("kind").asText() == "thumbnails") continue
+                    val file = asset(track.path("file").asText(), "stream") ?: continue
+                    subtitleCallback(newSubtitleFile(track.path("label").asText("Subtitles"), file) {
+                        headers = mapOf("Referer" to url)
+                    })
+                }
+                return true
             }
+            for (embed in embeds) extract(embed)
+            if (found) return true
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
