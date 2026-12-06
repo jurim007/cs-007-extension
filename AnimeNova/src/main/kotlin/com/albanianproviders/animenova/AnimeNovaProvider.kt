@@ -121,6 +121,11 @@ class AnimeNovaProvider : MainAPI() {
             }
         } + doc.select("iframe[allowfullscreen][src]").map { it.absUrl("src") }
         val players = sources.distinct().filter { it.startsWith("https://") }
+        val embeddedPlayer = doc.selectFirst("iframe[allowfullscreen][src]")?.absUrl("src")
+        if (embeddedPlayer != null && URI(embeddedPlayer).host == "tplayer.apnshare.org") {
+            // TPlayer loads its playlist inside the episode page's embedded player.
+            if (resolveWebPlayer(episodeUrl, episodeUrl, embeddedPlayer, subtitleCallback, callback)) return true
+        }
         for (player in players) {
             try {
                 val host = URI(player).host.orEmpty()
@@ -138,24 +143,34 @@ class AnimeNovaProvider : MainAPI() {
             }
         }
         for (player in players) {
-            val media = Regex("""(?i)https?://.*\.(?:m3u8|mp4|mkv)(?:[?#].*)?$""")
-            val (video, subtitles) = WebViewResolver(media, additionalUrls = listOf(
-                Regex("""(?i)https?://.*\.(?:vtt|srt)(?:[?#].*)?$""")
-            ), useOkhttp = false, timeout = 15_000L).resolveUsingWebView(player, referer = episodeUrl)
-            if (video == null) continue
-            for (track in subtitles.distinctBy { it.url }) {
-                if (track.url.encodedPath.contains("thumbnail", true)) continue
-                subtitleCallback(newSubtitleFile(track.url.pathSegments.last(), track.url.toString()) {
-                    headers = track.headers.toMap()
-                })
-            }
-            callback(newExtractorLink(name, URI(player).host, video.url.toString(), INFER_TYPE) {
-                headers = video.headers.toMap()
-                referer = video.header("Referer") ?: player
-            })
-            return true
+            if (resolveWebPlayer(player, episodeUrl, player, subtitleCallback, callback)) return true
         }
         return false
+    }
+
+    private suspend fun resolveWebPlayer(
+        pageUrl: String,
+        episodeUrl: String,
+        player: String,
+        subtitleCallback: (SubtitleFile) -> Unit,
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val media = Regex("""(?i)https?://.*\.(?:m3u8|mp4|mkv)(?:[?#].*)?$""")
+        val (video, subtitles) = WebViewResolver(media, additionalUrls = listOf(
+            Regex("""(?i)https?://.*\.(?:vtt|srt)(?:[?#].*)?$""")
+        ), useOkhttp = false, timeout = 15_000L).resolveUsingWebView(pageUrl, referer = episodeUrl)
+        if (video == null) return false
+        for (track in subtitles.distinctBy { it.url }) {
+            if (track.url.encodedPath.contains("thumbnail", true)) continue
+            subtitleCallback(newSubtitleFile(track.url.pathSegments.last(), track.url.toString()) {
+                headers = track.headers.toMap()
+            })
+        }
+        callback(newExtractorLink(name, URI(player).host, video.url.toString(), INFER_TYPE) {
+            headers = video.headers.toMap().filterKeys { !it.equals("Range", ignoreCase = true) }
+            referer = video.header("Referer") ?: player
+        })
+        return true
     }
 
     private suspend fun loadConfiguredPlayer(player: String, episodeUrl: String, callback: (ExtractorLink) -> Unit): Boolean {
