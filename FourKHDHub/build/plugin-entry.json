@@ -1,0 +1,21 @@
+{
+    "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FourKHDHub.cs3",
+    "status": 1,
+    "version": 48,
+    "name": "FourKHDHub",
+    "internalName": "FourKHDHub",
+    "authors": [
+        "jurim007"
+    ],
+    "description": "4K movies and series",
+    "fileSize": 49008,
+    "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+    "language": "en",
+    "tvTypes": [
+        "Movie",
+        "TvSeries"
+    ],
+    "iconUrl": "https://4khdhub.one/images/4KHDHUB-Bright-Logo.png",
+    "apiVersion": 1,
+    "fileHash": "sha256-fb31952c2c5318f604e0aed7237ff77fa09c63d845b70d5fbc5dedc1d2a5a82f"
+}
