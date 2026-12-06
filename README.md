@@ -10,7 +10,7 @@ Independent CloudStream plugins for Albanian-language movies and series, English
 - **AniKage** - English anime from anikage.cc with subbed and dubbed episodes
 - **AnimeKai** - English anime catalog and search with sub and dub player options
 - **VixSrc** - independent movie and series playback with Cinemeta descriptions, cast, trailers and episode guides. Availability and resolution vary by title. Change the playback origin in `VixSrc/domain.txt`.
-- **FourKHDHub** - Phisher98's upstream 4KHDHub plugin, included as an independent plugin list.
+- **FourKHDHub** - Locally built 4K movie and series provider. Change its catalog host in `FourKHDHub/domain.txt`.
 
 ## Changing a provider domain
 

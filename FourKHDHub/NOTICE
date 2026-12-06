@@ -1,0 +1,7 @@
+FourKHDHub, local edition, December 2026
+
+Extractor.kt and Redirect.kt are adapted from Phisher98's FourKHDHub, as
+preserved at https://github.com/ItsMe-95fx/cloudstream-extensions-phisher/tree/25087c9dd83625b460f3fbf757ffe4f6630a10ef/FourKHDHub .
+The local edition builds its own catalog and plugin entry point and modifies
+the host adapters and redirect handling. Distributed under GPL-3.0-or-later.
+See LICENSE.
