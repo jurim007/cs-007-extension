@@ -83,23 +83,23 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FilmaOn.cs3",
         "status": 1,
-        "version": 4,
+        "version": 5,
         "name": "FilmaOn",
         "internalName": "FilmaOn",
         "authors": [
             "jurim007"
         ],
         "description": "Filma dhe seriale me titra shqip nga FilmaOn",
-        "fileSize": 29391,
+        "fileSize": 32868,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "sq",
         "tvTypes": [
             "Movie",
             "TvSeries"
         ],
-        "iconUrl": "https://filmaon.live/wp-content/uploads/2026/06/apple-touch-icon.png",
+        "iconUrl": "https://www.filmaon.live/wp-content/uploads/2026/06/apple-touch-icon.png",
         "apiVersion": 1,
-        "fileHash": "sha256-538e2367e65690909db2ddd9b41a66ec591a7e55c1be44f85abbb24e3511d14f"
+        "fileHash": "sha256-4c7cad4f965d3a096017afca59c77a62954de9bc95cfa0f3ad388296c5ba0b73"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/VixSrc.cs3",
