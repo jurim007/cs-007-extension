@@ -2,14 +2,14 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AniKage.cs3",
         "status": 1,
-        "version": 5,
+        "version": 6,
         "name": "AniKage",
         "internalName": "AniKage",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AniKage",
-        "fileSize": 29770,
+        "fileSize": 32262,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -17,7 +17,7 @@
         ],
         "iconUrl": "https://anikage.cc/favicon-96x96.png",
         "apiVersion": 1,
-        "fileHash": "sha256-a3c7d53a22470b2385d66c28a72f4f5fd42d4967b06eb450fb2d3bf2cf266bb6"
+        "fileHash": "sha256-423b1fd22000ec07d45a163ed720089863c37e42290107c3536b377854476156"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeKai.cs3",
@@ -42,14 +42,14 @@
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
         "status": 1,
-        "version": 5,
+        "version": 6,
         "name": "AnimeNova",
         "internalName": "AnimeNova",
         "authors": [
             "jurim007"
         ],
         "description": "English anime from AnimeNova",
-        "fileSize": 25392,
+        "fileSize": 26762,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -57,19 +57,19 @@
         ],
         "iconUrl": "https://animenova.to/storage/2026/06/cropped-1000686943-192x192.png",
         "apiVersion": 1,
-        "fileHash": "sha256-691501abb0ad52c42af9adb271545b3a58a7f8a7f90651fd7ca94395b906972e"
+        "fileHash": "sha256-4ab20e1443b786f0f323d1476e28823be28e4d41206a60da3f18d0d4efa5b476"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/CineShqip.cs3",
         "status": 1,
-        "version": 4,
+        "version": 5,
         "name": "CineShqip",
         "internalName": "CineShqip",
         "authors": [
             "jurim007"
         ],
         "description": "Filma dhe seriale me titra shqip nga CineShqip",
-        "fileSize": 37699,
+        "fileSize": 39358,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "sq",
         "tvTypes": [
@@ -78,19 +78,19 @@
         ],
         "iconUrl": "https://www.cineshqip.com/favicon.png",
         "apiVersion": 1,
-        "fileHash": "sha256-0f56c678d33336600d52d68d39b8b2517432b453d8fcd2a0d356e4bed73d3ee0"
+        "fileHash": "sha256-a31ca3b47b60f597032e0d00783d1d144e53fa09c9e9848d64f2ba76593e0b11"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FilmaOn.cs3",
         "status": 1,
-        "version": 5,
+        "version": 6,
         "name": "FilmaOn",
         "internalName": "FilmaOn",
         "authors": [
             "jurim007"
         ],
         "description": "Filma dhe seriale me titra shqip nga FilmaOn",
-        "fileSize": 32868,
+        "fileSize": 33934,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "sq",
         "tvTypes": [
@@ -99,19 +99,19 @@
         ],
         "iconUrl": "https://www.filmaon.live/wp-content/uploads/2026/06/apple-touch-icon.png",
         "apiVersion": 1,
-        "fileHash": "sha256-4c7cad4f965d3a096017afca59c77a62954de9bc95cfa0f3ad388296c5ba0b73"
+        "fileHash": "sha256-d4a5d3164b792cac743a6a8432636aac08734fba4df17c2f1cc0ec5b9257dbd1"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/FourKHDHub.cs3",
         "status": 1,
-        "version": 48,
+        "version": 50,
         "name": "FourKHDHub",
         "internalName": "FourKHDHub",
         "authors": [
             "jurim007"
         ],
         "description": "4K movies and series",
-        "fileSize": 49008,
+        "fileSize": 50519,
         "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
         "language": "en",
         "tvTypes": [
@@ -120,7 +120,7 @@
         ],
         "iconUrl": "https://4khdhub.one/images/4KHDHUB-Bright-Logo.png",
         "apiVersion": 1,
-        "fileHash": "sha256-fb31952c2c5318f604e0aed7237ff77fa09c63d845b70d5fbc5dedc1d2a5a82f"
+        "fileHash": "sha256-c4ed56ef06693ca0aa201dcabac6645fa64c25b7f53bc6efde05cba00ec550de"
     },
     {
         "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/VixSrc.cs3",

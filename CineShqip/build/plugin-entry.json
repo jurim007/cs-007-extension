@@ -1,0 +1,21 @@
+{
+    "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/CineShqip.cs3",
+    "status": 1,
+    "version": 5,
+    "name": "CineShqip",
+    "internalName": "CineShqip",
+    "authors": [
+        "jurim007"
+    ],
+    "description": "Filma dhe seriale me titra shqip nga CineShqip",
+    "fileSize": 39358,
+    "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+    "language": "sq",
+    "tvTypes": [
+        "Movie",
+        "TvSeries"
+    ],
+    "iconUrl": "https://www.cineshqip.com/favicon.png",
+    "apiVersion": 1,
+    "fileHash": "sha256-a31ca3b47b60f597032e0d00783d1d144e53fa09c9e9848d64f2ba76593e0b11"
+}
