@@ -111,7 +111,8 @@ class AnimeNovaProvider : MainAPI() {
     ): Boolean {
         mainUrl = domain.current()
         val episodeUrl = catalogUrl(mainUrl, data)
-        val doc = app.get(episodeUrl).document
+        val response = app.get(episodeUrl)
+        val doc = org.jsoup.Jsoup.parse(response.text, response.url)
         val sources = doc.select("[data-embed-id]").mapNotNull { server ->
             val encoded = server.attr("data-embed-id").substringAfter(':', "")
             try {
@@ -122,30 +123,39 @@ class AnimeNovaProvider : MainAPI() {
         } + doc.select("iframe[allowfullscreen][src]").map { it.absUrl("src") }
         val players = sources.distinct().filter { it.startsWith("https://") }
         val embeddedPlayer = doc.selectFirst("iframe[allowfullscreen][src]")?.absUrl("src")
-        if (embeddedPlayer != null && URI(embeddedPlayer).host == "tplayer.apnshare.org") {
-            // TPlayer loads its playlist inside the episode page's embedded player.
-            if (resolveWebPlayer(episodeUrl, episodeUrl, embeddedPlayer, subtitleCallback, callback)) return true
-        }
+        val streams = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        val tracks = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        val emit: (ExtractorLink) -> Unit = { if (streams.add(it.url)) callback(it) }
+        val captions: (SubtitleFile) -> Unit = { if (tracks.add(it.url)) subtitleCallback(it) }
+        val unresolved = mutableListOf<String>()
         for (player in players) {
+            var emitted = false
             try {
                 val host = URI(player).host.orEmpty()
-                if (host.endsWith(".zpnshare.org") && loadConfiguredPlayer(player, episodeUrl, callback)) return true
-                var emitted = false
-                loadExtractor(player, episodeUrl, subtitleCallback) { link ->
-                    callback(link)
+                if (host.endsWith(".zpnshare.org") && loadConfiguredPlayer(player, episodeUrl, emit)) continue
+                loadExtractor(player, episodeUrl, captions) { link ->
+                    emit(link)
                     emitted = true
                 }
-                if (emitted) return true
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Try the next advertised server if this one is unavailable.
+                // Retry this host through its web player.
+            }
+            if (!emitted) unresolved.add(player)
+        }
+        for (player in unresolved) {
+            try {
+                if (player == embeddedPlayer && URI(player).host == "tplayer.apnshare.org" &&
+                    resolveWebPlayer(episodeUrl, episodeUrl, player, captions, emit)) continue
+                resolveWebPlayer(player, episodeUrl, player, captions, emit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The next host can still serve the episode.
             }
         }
-        for (player in players) {
-            if (resolveWebPlayer(player, episodeUrl, player, subtitleCallback, callback)) return true
-        }
-        return false
+        return streams.isNotEmpty()
     }
 
     private suspend fun resolveWebPlayer(

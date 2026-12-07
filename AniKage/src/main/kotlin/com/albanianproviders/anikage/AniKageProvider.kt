@@ -136,8 +136,9 @@ class AniKageProvider : MainAPI() {
         val id = server.path("id").asText()
         val label = server.path("label").asText(id.replaceFirstChar { it.uppercase() })
         val embeds = linkedSetOf(server.path("urls").path(audio).asText(""))
-        val sources = try {
-            val response = app.get("$endpoint/sources", params = mapOf("provider" to id, "lang" to audio), timeout = 5)
+        suspend fun fetchSources(mirror: String): JsonNode? = try {
+            val params = mapOf("provider" to id, "lang" to audio, "server" to mirror)
+            val response = app.get("$endpoint/sources", params = params, timeout = 5)
             if (response.code == 200) mapper.readTree(response.text) else null
         } catch (_: java.io.IOException) { null }
         fun asset(value: String, route: String): String? = when {
@@ -145,8 +146,7 @@ class AniKageProvider : MainAPI() {
             proxy != null && value.matches(Regex("[A-Za-z0-9_-]+")) -> "$proxy/$route/$value"
             else -> null
         }
-        var direct = false
-        if (sources != null) {
+        suspend fun emitSources(sources: JsonNode, mirror: String?) {
             for (option in sources.path("embedOptions")) embeds.add(option.path("url").asText())
             for (source in sources.path("sources")) {
                 val hls = source.path("isM3U8").asBoolean()
@@ -156,9 +156,8 @@ class AniKageProvider : MainAPI() {
                     catch (_: java.io.IOException) { continue }
                     if (!playlist.trimStart().startsWith("#EXTM3U")) continue
                 }
-                val title = listOf(label, source.path("quality").asText("")).filter { it.isNotBlank() }.joinToString(" · ")
+                val title = listOfNotNull(label, mirror, source.path("quality").asText("")).filter { it.isNotBlank() }.distinct().joinToString(" · ")
                 emit(newExtractorLink(name, title, file, if (hls) ExtractorLinkType.M3U8 else INFER_TYPE) { referer = watch })
-                direct = true
             }
             for (track in sources.path("subtitles")) {
                 if (track.path("kind").asText() == "thumbnails") continue
@@ -168,13 +167,21 @@ class AniKageProvider : MainAPI() {
                 })
             }
         }
+        val initial = fetchSources(id)
+        if (initial != null) {
+            val mirrors = initial.path("mirrors").map { it.asText() }.filter { it.isNotBlank() }.distinct()
+            emitSources(initial, mirrors.firstOrNull())
+            for (mirror in mirrors.drop(1)) {
+                fetchSources(mirror)?.let { emitSources(it, mirror) }
+            }
+        }
         for (embed in embeds.filter { it.startsWith("https://") }) {
             var extracted = false
             loadExtractor(embed, watch, subtitles) { link ->
                 emit(link)
                 extracted = true
             }
-            if (!direct && !extracted) resolvePage(embed, watch, label, subtitles, emit)
+            if (!extracted) resolvePage(embed, watch, label, subtitles, emit)
         }
     }
 

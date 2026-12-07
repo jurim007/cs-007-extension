@@ -345,8 +345,20 @@ class CineShqipProvider : MainAPI() {
         var found = false
         loadData.sources.forEach { source ->
             try {
-                found = loadExtractor(source, mainUrl, subtitleCallback, callback) || found
-            } catch (_: Throwable) {
+                val uri = android.net.Uri.parse(source)
+                if (uri.lastPathSegment?.substringAfterLast('.')?.lowercase() in setOf("m3u8", "mp4", "mkv", "mpd", "webm")) {
+                    callback(com.lagradost.cloudstream3.utils.newExtractorLink(name, uri.host ?: name, source,
+                        com.lagradost.cloudstream3.utils.INFER_TYPE) { referer = mainUrl })
+                    found = true
+                } else {
+                    loadExtractor(source, mainUrl, subtitleCallback) {
+                        callback(it)
+                        found = true
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 // Continue to the next available source.
             }
         }

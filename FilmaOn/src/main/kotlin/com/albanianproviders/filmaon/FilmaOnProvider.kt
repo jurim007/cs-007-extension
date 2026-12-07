@@ -275,7 +275,9 @@ class FilmaOnProvider : MainAPI() {
 
         val referer = resolvedData.pageUrl?.let { catalogUrl(mainUrl, it) } ?: "$mainUrl/"
         val mirrors = linkedSetOf<String>()
-        var found = false
+        val resolved = mutableSetOf<String>()
+        val streams = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        val emit: (ExtractorLink) -> Unit = { if (streams.add(it.url)) callback(it) }
         for (number in resolvedData.serverNumbers) {
             try {
                 val source = resolvedData.serverUrls[number] ?: app.post(
@@ -290,8 +292,8 @@ class FilmaOnProvider : MainAPI() {
                 if (source.isNullOrBlank() || !source.startsWith("https://") || !mirrors.add(source)) continue
                 withTimeoutOrNull(8_000L) {
                     loadExtractor(source, referer, subtitleCallback) {
-                        callback(it)
-                        found = true
+                        emit(it)
+                        resolved.add(source)
                     }
                 }
             } catch (e: CancellationException) {
@@ -300,25 +302,23 @@ class FilmaOnProvider : MainAPI() {
                 // Another advertised mirror can still provide the video.
             }
         }
-        if (found) return true
 
         val media = Regex("""(?i)https?://.*\.(?:mp4|m3u8|mpd)(?:[?#].*)?$""")
-        for (mirror in mirrors) {
+        for (mirror in mirrors - resolved) {
             try {
                 val video = WebViewResolver(media, useOkhttp = false, timeout = 12_000L)
                     .resolveUsingWebView(mirror, referer = referer).first ?: continue
-                callback(newExtractorLink(name, video.url.host, video.url.toString(), INFER_TYPE) {
+                emit(newExtractorLink(name, android.net.Uri.parse(mirror).host ?: video.url.host, video.url.toString(), INFER_TYPE) {
                     this.referer = video.header("Referer") ?: mirror
                     headers = video.headers.toMap()
                 })
-                return true
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 continue
             }
         }
-        return false
+        return streams.isNotEmpty()
     }
 
     private fun parseCards(document: org.jsoup.nodes.Document): List<FilmaOnCard> {

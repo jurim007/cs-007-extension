@@ -1,4 +1,4 @@
-version = 5
+version = 6
 
 val providerDomain = file("domain.txt").readText().trim().trimEnd('/')
 

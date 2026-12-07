@@ -139,9 +139,23 @@ class Hubdrive : ExtractorApi() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ) {
-        val href=app.get(url, timeout = 10L).document.select(".btn.btn-primary.btn-user.btn-success1.m-1").attr("href")
-        if (href.contains("hubcloud",ignoreCase = true)) HubCloud().getUrl(href,"HubDrive",subtitleCallback,callback)
-        else loadExtractor(href,"HubDrive",subtitleCallback, callback)
+        val response = app.get(url, timeout = 10L)
+        val links = org.jsoup.Jsoup.parse(response.text, response.url)
+            .select("a.btn.btn-primary.btn-user.btn-success1[href]").map { it.absUrl("href") }
+            .filter { it.startsWith("https://") }.distinct()
+        for (link in links) {
+            try {
+                if (URI(link).host.orEmpty().contains("hubcloud", ignoreCase = true)) {
+                    HubCloud().getUrl(link, "HubDrive", subtitleCallback, callback)
+                } else {
+                    loadExtractor(link, url, subtitleCallback, callback)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Other buttons on this HubDrive page may still work.
+            }
+        }
     }
 }
 
@@ -312,30 +326,16 @@ class HubCloud : ExtractorApi() {
                     )
                 }
 
-                /*
                 "10gbps" in label -> {
-                    var current = link
-
-                    repeat(3) {
-                        val resp = app.get(current, allowRedirects = false)
-                        val loc = resp.headers["location"] ?: return@repeat
-
-                        if ("link=" in loc) {
-                            callback(
-                                newExtractorLink(
-                                    "$ref 10Gbps [Download]",
-                                    "$ref 10Gbps [Download] $labelExtras",
-                                    loc.substringAfter("link=")
-                                ) { this.quality = quality }
-                            )
-                        }
-                        current = loc
+                    // The landing page assigns its decoded "link" parameter to the download button.
+                    val landing = app.get(link, referer = href)
+                    val media = android.net.Uri.parse(landing.url).getQueryParameter("link")
+                    if (media?.startsWith("https://") == true) {
+                        callback(newExtractorLink(ref, "$ref [10Gbps] $labelExtras", media, ExtractorLinkType.VIDEO) {
+                            this.quality = quality
+                        })
                     }
-
-                    Log.e(tag, "10Gbps: Redirect limit reached")
                 }
-
-                 */
 
                 else -> {
                     loadExtractor(link, "", subtitleCallback, callback)
