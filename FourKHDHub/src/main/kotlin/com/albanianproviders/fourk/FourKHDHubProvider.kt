@@ -65,9 +65,26 @@ class FourKHDHubProvider : MainAPI() {
         MainPageData("English Movies", "category/english-movies"),
     )
 
+    private val lastHomeRows = java.util.concurrent.ConcurrentHashMap<String, Listing>()
+
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val result = listing(request.data, page)
-        return newHomePageResponse(request.name, result.items, hasNext = result.hasNext)
+        if (page > 1) {
+            val result = listing(request.data, page)
+            return newHomePageResponse(request.name, result.items, hasNext = result.hasNext)
+        }
+
+        // CloudStream awaits every category together. Keep a slow row from cancelling its siblings.
+        val fresh = try {
+            withTimeoutOrNull(12_000L) { listing(request.data, 1) }
+        } catch (e: java.io.IOException) {
+            null
+        }
+        val row = if (fresh != null && fresh.items.isNotEmpty()) {
+            lastHomeRows[request.data] = fresh
+            fresh
+        } else lastHomeRows[request.data]
+        return if (row == null) newHomePageResponse(emptyList<HomePageList>(), hasNext = false)
+        else newHomePageResponse(request.name, row.items, hasNext = row.hasNext)
     }
 
     override suspend fun search(query: String): List<SearchResponse> =
