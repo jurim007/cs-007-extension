@@ -1,0 +1,20 @@
+{
+    "url": "https://raw.githubusercontent.com/jurim007/cs-007-extension/builds/AnimeNova.cs3",
+    "status": 1,
+    "version": 6,
+    "name": "AnimeNova",
+    "internalName": "AnimeNova",
+    "authors": [
+        "jurim007"
+    ],
+    "description": "English anime from AnimeNova",
+    "fileSize": 26762,
+    "repositoryUrl": "https://github.com/jurim007/cs-007-extension",
+    "language": "en",
+    "tvTypes": [
+        "Anime"
+    ],
+    "iconUrl": "https://animenova.to/storage/2026/06/cropped-1000686943-192x192.png",
+    "apiVersion": 1,
+    "fileHash": "sha256-4ab20e1443b786f0f323d1476e28823be28e4d41206a60da3f18d0d4efa5b476"
+}
